@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Isybank</title>
+
+    <!-- PWA / Web App Settings for iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Isybank">
+    <meta name="theme-color" content="#0095ff">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        isyBlue: '#007aff',
+                        isyBgBlue: '#0095ff',
+                        isyBgMint: '#00d68f',
+                        isyBgOrange: '#ff6b00',
+                        isyLightBlue: '#e6f3ff',
+                        isyMintLight: '#e1f9f0',
+                        isyMintDark: '#0e7a55',
+                        isyGrayText: '#8e8e93',
+                        isyLine: '#f0f2f5',
+                        isyCardBg: '#f6f7f9',
+                        isyOrangeBar: '#ff6600',
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+        }
+
+        .pb-safe {
+            padding-bottom: max(1.2rem, env(safe-area-inset-bottom));
+        }
+        .pt-safe {
+            padding-top: max(0.5rem, env(safe-area-inset-top));
+        }
+
+        .bg-isy-gradient {
+            background: linear-gradient(125deg, #0095ff 0%, #0095ff 40%, #00d68f 68%, #ff6b00 95%);
+        }
+
+        .isy-debit-card {
+            background: #ffffff;
+            position: relative;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 1.586 / 1;
+        }
+
+        .isy-card-stripe {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 32%;
+            background: linear-gradient(135deg, #0095ff 0%, #00d68f 50%, #ff6b00 100%);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.15s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0.6; transform: translateY(2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="antialiased bg-white text-black min-h-screen flex flex-col justify-between">
+
+    <!-- APP CONTENT CONTAINER -->
+    <div id="app" class="flex-1 w-full max-w-md mx-auto relative flex flex-col">
+
+        <!-- ========================================== -->
+        <!-- 1. TAB CONTI (SCHERMATA PRINCIPALE) -->
+        <!-- ========================================== -->
+        <div id="view-conti" class="tab-content active flex-1 pb-28">
+            <div class="bg-isy-gradient pt-safe pb-14 px-5 text-white relative rounded-b-[2rem]">
+                <div class="flex justify-between items-center pt-3 mb-6">
+                    <div></div>
+                    <div class="flex items-center gap-4">
+                        <button class="flex flex-col items-center">
+                            <i data-lucide="search" class="w-6 h-6 stroke-[2]"></i>
+                            <span class="text-[10px] font-medium mt-0.5">Cerca</span>
+                        </button>
+                        <button class="flex flex-col items-center">
+                            <i data-lucide="help-circle" class="w-6 h-6 stroke-[2]"></i>
+                            <span class="text-[10px] font-medium mt-0.5">Aiuto</span>
+                        </button>
+                    </div>
+                </div>
+                <h1 class="text-4xl font-extrabold tracking-tight">Conti</h1>
+            </div>
+
+            <div class="px-4 -mt-10 space-y-4">
+                <!-- SCHEDA CONTO BANCARIO -->
+                <div class="bg-white rounded-3xl p-5 shadow-lg border border-gray-100 relative">
+                    <button class="absolute -top-5 right-4 bg-white text-isyBlue px-4 py-2 rounded-full shadow-md border border-gray-100 flex items-center gap-1.5 font-medium text-sm z-10 active:scale-95 transition-transform">
+                        <i data-lucide="message-square" class="w-4 h-4 text-isyBlue"></i>
+                        <span>Chat</span>
+                    </button>
+
+                    <p class="text-[11px] font-bold tracking-wider text-isyGrayText uppercase mb-1">PIANO ISYPRIME</p>
+                    <p class="text-lg font-bold text-black mb-3">Conto 1000/01248960</p>
+
+                    <div class="flex justify-between items-end mb-4">
+                        <div class="flex items-baseline font-black tracking-tight text-3xl text-black">
+                            <span id="balanceAmount">412</span>
+                            <span id="balanceDecimals" class="text-2xl">,44 €</span>
+                        </div>
+                        <button onclick="toggleBalanceVisibility()" class="flex flex-col items-center text-isyBlue">
+                            <div class="flex flex-col items-center">
+                                <i id="eyeIcon" data-lucide="eye-off" class="w-5 h-5"></i>
+                                <span id="eyeText" class="text-[11px] font-semibold mt-0.5">Nascondi</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="border-t border-isyLine pt-3 flex justify-between items-center">
+                        <span class="text-xs font-semibold text-gray-800 tracking-wide">IT31R0338501601100001248960</span>
+                        <button onclick="copyIBAN('IT31R0338501601100001248960')" class="flex flex-col items-center text-isyBlue">
+                            <i data-lucide="share" class="w-5 h-5"></i>
+                            <span class="text-[10px] font-semibold mt-0.5">Condividi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CALLOUT BANNER -->
+                <div id="banner-risparmia" class="bg-isyLightBlue rounded-2xl p-4 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-sm text-black">Inizia a risparmiare</h4>
+                        <p class="text-xs text-gray-600 font-medium">Scopri come</p>
+                    </div>
+                    <button onclick="document.getElementById('banner-risparmia').remove()" class="text-black p-1">
+                        <i data-lucide="x" class="w-5 h-5 stroke-[2]"></i>
+                    </button>
+                </div>
+
+                <!-- LISTA OPERAZIONI RECENTI -->
+                <div class="pt-2">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold text-black">Operazioni</h3>
+                        <button onclick="switchTab('operazioni')" class="text-isyBlue font-semibold text-xs flex items-center gap-0.5">
+                            Visualizza tutte <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div id="homeOperationsList" class="divide-y divide-gray-100">
+                        <!-- Popolata dinamicamente da renderOperationsList() -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. TAB CARTE -->
+        <!-- ========================================== -->
+        <div id="view-carte" class="tab-content flex-1 pb-28">
+            <div class="bg-isy-gradient pt-safe pb-8 px-5 text-white relative rounded-b-[2rem]">
+                <div class="flex justify-between items-center pt-3 mb-4">
+                    <div></div>
+                    <div class="flex items-center gap-4">
+                        <button class="flex flex-col items-center">
+                            <i data-lucide="search" class="w-6 h-6 stroke-[2]"></i>
+                            <span class="text-[10px] font-medium mt-0.5">Cerca</span>
+                        </button>
+                        <button class="flex flex-col items-center">
+                            <i data-lucide="help-circle" class="w-6 h-6 stroke-[2]"></i>
+                            <span class="text-[10px] font-medium mt-0.5">Aiuto</span>
+                        </button>
+                    </div>
+                </div>
+
+                <h1 class="text-4xl font-extrabold tracking-tight text-black mb-2">Carte</h1>
+                <p class="text-base font-extrabold text-black tracking-wide">4234 **** **** 3075</p>
+                <p class="text-xs font-bold text-black/80 mb-5">Carta digitale e fisica</p>
+
+                <!-- CARTA CLICCABILE -->
+                <div onclick="openCardDetails()" class="isy-debit-card mx-auto max-w-[310px] cursor-pointer active:scale-[0.98] transition-transform text-black">
+                    <div class="isy-card-stripe flex flex-col justify-between p-3">
+                        <div class="w-9 h-7 rounded bg-gradient-to-br from-gray-200 via-gray-300 to-gray-400 border border-gray-400/60 flex items-center justify-center mt-8">
+                            <div class="w-6 h-4 border border-gray-500/50 rounded-sm"></div>
+                        </div>
+                        <span class="text-[9px] font-extrabold tracking-wider text-gray-800">DEBIT</span>
+                    </div>
+
+                    <div class="ml-[32%] h-full p-3.5 flex flex-col justify-between relative">
+                        <div class="flex justify-end">
+                            <i data-lucide="wifi" class="w-4 h-4 text-gray-700 rotate-90"></i>
+                        </div>
+
+                        <div class="flex items-center justify-center gap-1.5 my-auto">
+                            <span class="text-2xl font-black tracking-tight text-black">isybank</span>
+                        </div>
+
+                        <div class="flex justify-end items-end">
+                            <span class="text-blue-800 font-black italic text-xl tracking-tighter">VISA</span>
+                        </div>
+                    </div>
+
+                    <div class="absolute bottom-2.5 left-2.5 bg-teal-800 text-white text-[9px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
+                        ATTIVA
+                    </div>
+                </div>
+
+                <!-- AZIONI RAPIDE CARTA -->
+                <div class="grid grid-cols-4 gap-2 mt-6 text-center text-black">
+                    <button class="flex flex-col items-center active:opacity-75">
+                        <div class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow">
+                            <i data-lucide="smartphone" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[10px] font-semibold mt-1 leading-tight">Imposta pagamenti digitali</span>
+                    </button>
+                    <button class="flex flex-col items-center active:opacity-75">
+                        <div class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow">
+                            <i data-lucide="credit-card" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[10px] font-semibold mt-1 leading-tight">Carte virtuali</span>
+                    </button>
+                    <button onclick="openCardDetails()" class="flex flex-col items-center active:opacity-75">
+                        <div class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow">
+                            <i data-lucide="info" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[10px] font-semibold mt-1 leading-tight">Dettagli carta</span>
+                    </button>
+                    <button class="flex flex-col items-center active:opacity-75">
+                        <div class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow">
+                            <i data-lucide="more-vertical" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[10px] font-semibold mt-1 leading-tight">Altro</span>
+                    </button>
+                </div>
+
+                <!-- INDICATORI PAGINA -->
+                <div class="flex justify-center gap-1.5 mt-4">
+                    <span class="w-2 h-2 rounded-full bg-black/70"></span>
+                    <span class="w-2 h-2 rounded-full bg-black/25"></span>
+                </div>
+            </div>
+
+            <!-- DISPONIBILITÀ -->
+            <div class="p-5 space-y-6">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-extrabold text-black">Disponibilità</h3>
+                    <button class="text-isyBlue font-semibold text-xs flex items-center gap-0.5">
+                        Dettagli <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1">
+                            <span>Pagamenti</span>
+                            <span>3.000,00 €</span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-2">
+                            <div class="bg-isyOrangeBar h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 font-medium text-right mt-1">Limite giornaliero 1.500,00 €</p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1">
+                            <span>Prelievi</span>
+                            <span>5.000,00 €</span>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-2">
+                            <div class="bg-isyOrangeBar h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 font-medium text-right mt-1">Limite giornaliero 1.000,00 €</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW DETTAGLIO CARTA (SUB-VIEW) -->
+        <!-- ========================================== -->
+        <div id="view-dettaglio-carta" class="tab-content flex-1 pb-28 pt-safe">
+            <div class="px-4 pt-2 pb-3 flex items-center justify-between border-b border-gray-100 bg-white sticky top-0 z-20">
+                <button onclick="closeCardDetails()" class="flex items-center text-isyBlue font-semibold text-base">
+                    <i data-lucide="chevron-left" class="w-5 h-5 stroke-[2.5]"></i>
+                    Indietro
+                </button>
+                <h1 class="text-lg font-bold text-black">Dettaglio carta</h1>
+                <button class="flex flex-col items-center text-isyBlue">
+                    <i data-lucide="help-circle" class="w-5 h-5 stroke-[2.2]"></i>
+                    <span class="text-[9px] font-semibold mt-0.5">Aiuto</span>
+                </button>
+            </div>
+
+            <div class="bg-emerald-400 p-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm relative overflow-hidden">
+                    <div class="bg-teal-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded uppercase inline-block mb-3">ATTIVA</div>
+                    <div class="flex justify-between items-start">
+                        <div class="flex gap-3 items-center">
+                            <div class="w-10 h-14 bg-gradient-to-b from-blue-500 via-teal-400 to-orange-500 rounded flex-shrink-0"></div>
+                            <div>
+                                <h3 class="font-extrabold text-sm leading-tight text-gray-900">CARTA DI DEBITO<br>COMPRESA NEL PIANO</h3>
+                                <p class="text-[11px] text-gray-500 mt-1">Carta digitale e fisica</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleDetailCardNumber()" class="flex flex-col items-center text-isyBlue">
+                            <i id="detailEyeIcon" data-lucide="eye-off" class="w-5 h-5"></i>
+                            <span id="detailEyeText" class="text-[9px] font-semibold mt-0.5">Nascondi</span>
+                        </button>
+                    </div>
+
+                    <div class="border-t border-gray-100 mt-4 pt-3 flex justify-between items-center">
+                        <div>
+                            <p id="detailCardNumber" class="font-mono text-sm font-bold text-gray-800">4234 **** **** 3075</p>
+                            <p class="text-xs text-gray-500 mt-0.5">CVV <span id="detailCvv" class="font-bold text-gray-800">***</span> &nbsp;&nbsp; Scadenza <span class="font-bold text-gray-800">06.2031</span></p>
+                        </div>
+                        <button onclick="copyIBAN('4234 8550 0050 3075')" class="flex flex-col items-center text-isyBlue">
+                            <i data-lucide="share" class="w-5 h-5"></i>
+                            <span class="text-[9px] font-semibold mt-0.5">Condividi</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <h2 class="text-xs font-bold text-isyGrayText uppercase tracking-wider">DETTAGLI</h2>
+
+                <div class="space-y-4 text-sm">
+                    <div>
+                        <p class="text-gray-500 text-xs font-medium">Intestatario</p>
+                        <p class="font-bold text-black text-base mt-0.5">Quarta Antonio</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-xs font-medium">C/C di addebito</p>
+                        <p class="font-bold text-black text-base mt-0.5">1000/01248960</p>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-gray-500 text-xs font-medium">Circuito internazionale</p>
+                            <p class="font-bold text-black text-base mt-0.5">Visa (circuito preferenziale)</p>
+                        </div>
+                        <span class="text-blue-800 font-black italic text-lg">VISA</span>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-gray-500 text-xs font-medium">Circuito nazionale</p>
+                            <p class="font-bold text-black text-base mt-0.5">BANCOMAT®</p>
+                        </div>
+                        <span class="text-cyan-600 font-black text-base">B</span>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-xs font-medium">GeoControl</p>
+                        <p class="font-bold text-black text-base mt-0.5">Limitato - 30.11.2026 a illimitato</p>
+                    </div>
+
+                    <button class="flex items-center gap-2 text-isyBlue font-bold text-sm pt-2">
+                        <div class="w-7 h-7 rounded-full border border-isyBlue flex items-center justify-center">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                        </div>
+                        <span>CONVERSIONE VALUTARIA</span>
+                    </button>
+                </div>
+
+                <div class="border-t border-gray-100 pt-4">
+                    <h2 class="text-xs font-bold text-isyGrayText uppercase tracking-wider mb-2">NEGOZI REGISTRATI</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW DETTAGLIO OPERAZIONE (SUB-VIEW) -->
+        <!-- ========================================== -->
+        <div id="view-dettaglio-operazione" class="tab-content flex-1 pb-28 pt-safe">
+            <div class="px-4 pt-2 pb-3 flex items-center justify-between border-b border-gray-100 bg-white sticky top-0 z-20">
+                <button onclick="closeOpDetails()" class="flex items-center text-isyBlue font-semibold text-base">
+                    <i data-lucide="chevron-left" class="w-5 h-5 stroke-[2.5]"></i>
+                    Indietro
+                </button>
+                <h1 class="text-lg font-bold text-black">Dettaglio operazione</h1>
+                <button class="flex flex-col items-center text-isyBlue">
+                    <i data-lucide="help-circle" class="w-5 h-5 stroke-[2.2]"></i>
+                    <span class="text-[9px] font-semibold mt-0.5">Aiuto</span>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <div class="flex flex-col items-center justify-center pt-2">
+                    <div id="opDetailIconBg" class="w-20 h-20 rounded-full bg-emerald-100 text-teal-700 flex items-center justify-center mb-3">
+                        <i id="opDetailIcon" data-lucide="arrow-down-left" class="w-10 h-10 stroke-[2.2]"></i>
+                    </div>
+                    <p id="opDetailCategory" class="text-xs font-black text-teal-600 tracking-wider uppercase mb-1">STIPENDI E PENSIONI</p>
+                    <div class="flex items-baseline font-black tracking-tight text-3xl text-black">
+                        <span id="opDetailAmount">380</span>
+                        <span id="opDetailAmountDec" class="text-2xl">,94 €</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-start border-t border-gray-100 pt-4">
+                    <h2 id="opDetailTitle" class="text-lg font-extrabold text-black tracking-tight max-w-[70%]">STIPENDIO O PENSIONE</h2>
+                    <span id="opDetailDate" class="text-sm font-bold text-black uppercase whitespace-nowrap">30 NOV 2026</span>
+                </div>
+
+                <div class="text-xs font-semibold text-gray-800 leading-relaxed uppercase tracking-wide break-words" id="opDetailBody">
+                    COD.DISP.: 3526112707096207 SALA 38091 Pagamento Vol. Italia Unico 10 2026 Bonifico a Vostro favore disposto da: MITT.: Dipart. delle Politiche Giovanili e d el S.C.U. BENEF.: QUARTA ANTONIO
+                </div>
+
+                <div id="opDetailFields" class="hidden space-y-3 pt-2 text-sm border-t border-gray-100">
+                    <div>
+                        <p class="text-gray-400 text-xs">Beneficiario</p>
+                        <p id="opDetailBeneficiario" class="font-bold text-black text-base mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 text-xs">Conto di addebito</p>
+                        <p id="opDetailContoAccredito" class="font-bold text-black text-base mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 text-xs">Causale</p>
+                        <p id="opDetailCausale" class="font-bold text-black text-base mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 text-xs">Data contabile</p>
+                        <p id="opDetailDataContabile" class="font-bold text-black text-base mt-0.5"></p>
+                    </div>
+                    <div class="pt-2 text-center">
+                        <button class="text-isyBlue font-bold text-xs flex items-center justify-center gap-1 w-full">
+                            <span>ALTRE INFORMAZIONI</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4 pt-2">
+                    <button class="flex items-center gap-3 text-isyBlue font-bold text-sm">
+                        <i data-lucide="plus-circle" class="w-6 h-6 stroke-[1.8]"></i>
+                        <span>AGGIUNGI NOTA</span>
+                    </button>
+
+                    <button class="flex items-center gap-3 text-isyBlue font-bold text-sm">
+                        <i data-lucide="plus-circle" class="w-6 h-6 stroke-[1.8]"></i>
+                        <span>AGGIUNGI ALLEGATO</span>
+                    </button>
+
+                    <button class="flex items-center gap-3 text-isyBlue font-bold text-sm">
+                        <i data-lucide="plus-circle" class="w-6 h-6 stroke-[1.8]"></i>
+                        <span>AGGIUNGI ETICHETTA</span>
+                    </button>
+                </div>
+
+                <div class="border-t border-gray-100 pt-6 flex justify-around">
+                    <button class="flex flex-col items-center gap-1.5 group">
+                        <div class="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center text-isyBlue group-active:scale-95 transition-transform">
+                            <i data-lucide="pencil" class="w-5 h-5 stroke-[1.8]"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-isyBlue">Modifica</span>
+                    </button>
+
+                    <button class="flex flex-col items-center gap-1.5 group">
+                        <div class="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center text-isyBlue group-active:scale-95 transition-transform">
+                            <i data-lucide="share" class="w-5 h-5 stroke-[1.8]"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-isyBlue">Condividi</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW FINANZIAMENTI (SUB-VIEW DA ALTRO) -->
+        <!-- ========================================== -->
+        <div id="view-finanziamenti" class="tab-content flex-1 pb-28 pt-safe bg-isyCardBg/50">
+            <div class="px-4 pt-2 pb-3 flex items-center justify-between border-b border-gray-100 bg-white sticky top-0 z-20">
+                <button onclick="closeFinanziamenti()" class="flex items-center text-isyBlue font-semibold text-base">
+                    <i data-lucide="chevron-left" class="w-5 h-5 stroke-[2.5]"></i>
+                    Indietro
+                </button>
+                <h1 class="text-lg font-bold text-black">Finanziamenti</h1>
+                <button class="flex flex-col items-center text-isyBlue">
+                    <i data-lucide="help-circle" class="w-5 h-5 stroke-[2.2]"></i>
+                    <span class="text-[9px] font-semibold mt-0.5">Aiuto</span>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-5">
+                <!-- MODIFICA SALDO CONTO -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-isyGrayText">GESTIONE CONTO</p>
+                            <h2 class="text-lg font-extrabold text-black">Modifica saldo</h2>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-isyLightBlue text-isyBlue flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="saldoInteroInput" class="block text-xs font-bold text-gray-600 mb-1">Parte intera (€)</label>
+                            <input id="saldoInteroInput" type="number" step="1" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-base font-extrabold text-black focus:outline-none focus:border-isyBlue" placeholder="412">
+                        </div>
+                        <div>
+                            <label for="saldoDecimaliInput" class="block text-xs font-bold text-gray-600 mb-1">Centesimi (00-99)</label>
+                            <input id="saldoDecimaliInput" type="number" min="0" max="99" step="1" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-base font-extrabold text-black focus:outline-none focus:border-isyBlue" placeholder="44">
+                        </div>
+                    </div>
+
+                    <button onclick="updateBalanceFromForm()" class="w-full bg-isyBlue text-white font-bold text-sm py-3.5 rounded-2xl shadow active:scale-[0.99] transition-transform flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Aggiorna e salva saldo</span>
+                    </button>
+                </div>
+
+                <!-- AGGIUNGI NUOVA OPERAZIONE -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-isyGrayText">ELENCO OPERAZIONI</p>
+                            <h2 class="text-lg font-extrabold text-black">Aggiungi operazione</h2>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-emerald-100 text-teal-700 flex items-center justify-center">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="opTitleInput" class="block text-xs font-bold text-gray-600 mb-1">Titolo operazione</label>
+                            <input id="opTitleInput" type="text" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-sm font-bold text-black focus:outline-none focus:border-isyBlue" placeholder="Es. Snai.it oppure Bonifico istantaneo">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="opDateInput" class="block text-xs font-bold text-gray-600 mb-1">Data etichetta</label>
+                                <input id="opDateInput" type="text" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-sm font-bold text-black uppercase focus:outline-none focus:border-isyBlue" placeholder="Es. 14 DIC 2026">
+                            </div>
+                            <div>
+                                <label for="opAmountInput" class="block text-xs font-bold text-gray-600 mb-1">Importo (€)</label>
+                                <input id="opAmountInput" type="text" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-sm font-bold text-black focus:outline-none focus:border-isyBlue" placeholder="Es. -10,00 o 50,00">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="opCategoryInput" class="block text-xs font-bold text-gray-600 mb-1">Categoria dettaglio</label>
+                                <input id="opCategoryInput" type="text" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-sm font-bold text-black uppercase focus:outline-none focus:border-isyBlue" placeholder="Es. TEMPO LIBERO VARIE">
+                            </div>
+                            <div>
+                                <label for="opIconSelect" class="block text-xs font-bold text-gray-600 mb-1">Icona</label>
+                                <select id="opIconSelect" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-3 py-3 text-sm font-bold text-black focus:outline-none focus:border-isyBlue">
+                                    <option value="ferris-wheel">Giostra / Tempo libero</option>
+                                    <option value="arrow-down-left">Entrata / Bonifico</option>
+                                    <option value="shopping-bag">Acquisti</option>
+                                    <option value="coffee">Ristorazione</option>
+                                    <option value="gift">Regalo</option>
+                                    <option value="credit-card">Carta</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="opDetailTitleInput" class="block text-xs font-bold text-gray-600 mb-1">Intestazione nel dettaglio</label>
+                            <input id="opDetailTitleInput" type="text" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-sm font-bold text-black focus:outline-none focus:border-isyBlue" placeholder="Lascia vuoto per usare il titolo operazione">
+                        </div>
+
+                        <div>
+                            <label for="opBodyInput" class="block text-xs font-bold text-gray-600 mb-1">Descrizione / Dettagli operazione</label>
+                            <textarea id="opBodyInput" rows="3" class="w-full rounded-2xl border border-gray-200 bg-isyCardBg px-4 py-3 text-sm font-medium text-black focus:outline-none focus:border-isyBlue" placeholder="Es. EFFETTUATO IL 14/12/2026 ALLE ORE 09:05 MEDIANTE LA CARTA 4234 XXXX XXXX XX75..."></textarea>
+                        </div>
+                    </div>
+
+                    <button onclick="addOperationFromForm()" class="w-full bg-teal-600 text-white font-bold text-sm py-3.5 rounded-2xl shadow active:scale-[0.99] transition-transform flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Aggiungi e salva in Conti</span>
+                    </button>
+                </div>
+
+                <!-- RIPRISTINO DATI SALVATI -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-black">Dati salvati sul dispositivo</p>
+                        <p class="text-[11px] text-gray-500">Ripristina saldo ed elenco iniziali</p>
+                    </div>
+                    <button onclick="resetSavedData()" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-800 font-bold text-xs active:scale-95 transition-transform">
+                        Ripristina predefiniti
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 3. TAB OPERAZIONI -->
+        <!-- ========================================== -->
+        <div id="view-operazioni" class="tab-content flex-1 pb-28 pt-safe px-5">
+            <div class="flex justify-between items-center pt-3 mb-4">
+                <div></div>
+                <div class="flex items-center gap-4 text-isyBlue">
+                    <button class="flex flex-col items-center">
+                        <i data-lucide="search" class="w-6 h-6 stroke-[2]"></i>
+                        <span class="text-[10px] font-medium mt-0.5">Cerca</span>
+                    </button>
+                    <button class="flex flex-col items-center">
+                        <i data-lucide="help-circle" class="w-6 h-6 stroke-[2]"></i>
+                        <span class="text-[10px] font-medium mt-0.5">Aiuto</span>
+                    </button>
+                </div>
+            </div>
+
+            <h1 class="text-3xl font-extrabold text-black mb-6">Operazioni</h1>
+            <h2 class="text-xl font-bold text-black mb-4">Tutte le operazioni</h2>
+
+            <div class="mb-6">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                        <i data-lucide="baggage-claim" class="w-4 h-4 text-gray-600"></i>
+                    </div>
+                    <h3 class="font-bold text-base text-black">Bonifici e giroconti</h3>
+                </div>
+                <div class="bg-isyCardBg rounded-2xl divide-y divide-gray-200/60">
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>Bonifico</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>Bonifico agevolazioni fiscali</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                        <i data-lucide="receipt" class="w-4 h-4 text-gray-600"></i>
+                    </div>
+                    <h3 class="font-bold text-base text-black">Bollettini e pagamenti</h3>
+                </div>
+                <div class="bg-isyCardBg rounded-2xl divide-y divide-gray-200/60">
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>MAV</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>Pagamenti CBILL/PagoPA</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>Bollettino postale premarcato</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-blue-600 font-extrabold italic text-xs">3 PAY</span>
+                    <h3 class="font-bold text-base text-black">BANCOMAT® Pay</h3>
+                </div>
+                <div class="bg-isyCardBg rounded-2xl divide-y divide-gray-200/60">
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>Scambia Denaro</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>Paga in Negozio</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                    <div class="p-4 flex justify-between items-center font-semibold text-sm">
+                        <span>Addebiti Ricorrenti</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 4. TAB ISYREWARD -->
+        <!-- ========================================== -->
+        <div id="view-isyreward" class="tab-content flex-1 pb-28 pt-safe px-5 text-center">
+            <div class="py-12">
+                <div class="w-20 h-20 bg-amber-100 text-amber-600 rounded-full mx-auto flex items-center justify-center mb-4">
+                    <i data-lucide="trophy" class="w-10 h-10 stroke-[2]"></i>
+                </div>
+                <h2 class="text-2xl font-black mb-2">isyReward</h2>
+                <p class="text-sm text-gray-500">Partecipa ai concorsi e scopri i premi esclusivi riservati ai clienti Isybank.</p>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 5. TAB ALTRO -->
+        <!-- ========================================== -->
+        <div id="view-altro" class="tab-content flex-1 pb-28 pt-safe px-5">
+            <div class="flex justify-around items-center py-4 border-b border-gray-100 text-isyBlue">
+                <button class="flex flex-col items-center">
+                    <i data-lucide="list-checks" class="w-6 h-6 stroke-[1.8]"></i>
+                    <span class="text-[10px] font-medium mt-1">Promemoria</span>
+                </button>
+                <button class="flex flex-col items-center relative">
+                    <i data-lucide="mail" class="w-6 h-6 stroke-[1.8]"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center">1</span>
+                    <span class="text-[10px] font-medium mt-1">Avvisi</span>
+                </button>
+                <button class="flex flex-col items-center relative">
+                    <i data-lucide="file-text" class="w-6 h-6 stroke-[1.8]"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center">1</span>
+                    <span class="text-[10px] font-medium mt-1">Archivio</span>
+                </button>
+                <button class="flex flex-col items-center">
+                    <i data-lucide="shopping-cart" class="w-6 h-6 stroke-[1.8]"></i>
+                    <span class="text-[10px] font-medium mt-1">Carrello</span>
+                </button>
+            </div>
+
+            <div class="my-5 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-isyBlue font-extrabold text-xl">AQ</span>
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium">Il mio profilo</p>
+                            <p class="font-extrabold text-base text-black">ANTONIO QUARTA</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                </div>
+                <div class="bg-isyMintLight p-3 flex justify-between items-center text-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-full border border-black flex items-center justify-center">
+                            <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-black"></i>
+                        </div>
+                        <span class="font-semibold text-gray-800">Piano <strong class="text-black">isyPrime</strong></span>
+                    </div>
+                    <a href="#" class="text-isyMintDark font-bold text-xs underline">Aggiorna il tuo piano</a>
+                </div>
+            </div>
+
+            <div class="space-y-5 text-base font-bold text-black">
+                <div class="flex items-center gap-4 py-1">
+                    <i data-lucide="settings" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                    <span>Impostazioni e privacy</span>
+                </div>
+                <div class="flex items-center gap-4 py-1">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                    <span>Sicurezza</span>
+                </div>
+                <div class="flex items-center gap-4 py-1 border-b border-gray-100 pb-4">
+                    <i data-lucide="trash-2" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                    <span>Recesso Prodotti</span>
+                </div>
+
+                <div class="flex items-center gap-4 py-1">
+                    <i data-lucide="message-circle" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                    <span>Parla con noi</span>
+                </div>
+                <div class="flex items-center gap-4 py-1">
+                    <i data-lucide="arrow-left-right" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                    <span>Trasferisci in Isybank</span>
+                </div>
+                <div class="flex items-center gap-4 py-1">
+                    <i data-lucide="wallet" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                    <span>Investimenti</span>
+                </div>
+                <div onclick="openFinanziamenti()" class="flex items-center justify-between py-1 cursor-pointer active:opacity-75">
+                    <div class="flex items-center gap-4">
+                        <i data-lucide="ruler" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                        <span>Finanziamenti</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                </div>
+                <div class="flex items-center gap-4 py-1">
+                    <i data-lucide="umbrella" class="w-6 h-6 text-gray-600 stroke-[1.8]"></i>
+                    <span>Assicurazioni</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- BOTTOM NAVIGATION BAR (FIXED) -->
+        <!-- ========================================== -->
+        <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-isyLine pb-safe pt-2 px-2">
+            <div class="max-w-md mx-auto flex justify-between items-center text-center">
+                
+                <button onclick="switchTab('conti')" id="btn-conti" class="tab-btn flex-1 flex flex-col items-center gap-0.5 text-isyBlue">
+                    <i data-lucide="coins" class="w-5 h-5 stroke-[2]"></i>
+                    <span class="text-[10px] font-semibold">Conti</span>
+                </button>
+
+                <button onclick="switchTab('carte')" id="btn-carte" class="tab-btn flex-1 flex flex-col items-center gap-0.5 text-isyGrayText">
+                    <i data-lucide="credit-card" class="w-5 h-5 stroke-[2]"></i>
+                    <span class="text-[10px] font-semibold">Carte</span>
+                </button>
+
+                <button onclick="switchTab('operazioni')" id="btn-operazioni" class="tab-btn flex-1 flex flex-col items-center gap-0.5 text-isyGrayText">
+                    <i data-lucide="euro" class="w-5 h-5 stroke-[2]"></i>
+                    <span class="text-[10px] font-semibold">Operazioni</span>
+                </button>
+
+                <button onclick="switchTab('isyreward')" id="btn-isyreward" class="tab-btn flex-1 flex flex-col items-center gap-0.5 text-isyGrayText">
+                    <i data-lucide="trophy" class="w-5 h-5 stroke-[2]"></i>
+                    <span class="text-[10px] font-semibold">isyReward</span>
+                </button>
+
+                <button onclick="switchTab('altro')" id="btn-altro" class="tab-btn flex-1 flex flex-col items-center gap-0.5 text-isyGrayText relative">
+                    <div class="relative">
+                        <i data-lucide="more-horizontal" class="w-5 h-5 stroke-[2]"></i>
+                        <span class="absolute -top-1 -right-2 bg-red-600 text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center">2</span>
+                    </div>
+                    <span class="text-[10px] font-semibold">Altro</span>
+                </button>
+
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- APP SCRIPT -->
+    <script>
+        const STORAGE_KEY = 'isybank_custom_state_v2';
+
+        const defaultOperationsList = [
+            {
+                id: 'stipendio',
+                listTitle: 'Stipendio O Pensione',
+                listDate: '30 NOV 2026',
+                listAmount: '380,94 €',
+                isPositive: true,
+                listIcon: 'arrow-down-left',
+                listIconBg: 'bg-emerald-100 text-teal-700',
+                icon: 'arrow-down-left',
+                iconBg: 'bg-emerald-100 text-teal-700',
+                category: 'STIPENDI E PENSIONI',
+                categoryColor: 'text-teal-600',
+                amount: '380',
+                amountDec: ',94 €',
+                title: 'STIPENDIO O PENSIONE',
+                date: '30 NOV 2026',
+                body: 'COD.DISP.: 3526112707096207 SALA 38091 Pagamento Vol. Italia Unico 10 2026 Bonifico a Vostro favore disposto da: MITT.: Dipart. delle Politiche Giovanili e d el S.C.U. BENEF.: QUARTA ANTONIO'
+            },
+            {
+                id: 'topstore1',
+                listTitle: 'Top store presso Stecca',
+                listDate: '12 NOV 2026',
+                listAmount: '−1,50 €',
+                isPositive: false,
+                listIcon: 'shopping-bag',
+                listIconBg: 'bg-emerald-100 text-teal-700',
+                icon: 'shopping-bag',
+                iconBg: 'bg-gray-100 text-gray-700',
+                category: 'ACQUISTI',
+                categoryColor: 'text-gray-600',
+                amount: '−1',
+                amountDec: ',50 €',
+                title: 'Top store presso Stecca',
+                date: '12 NOV 2026',
+                body: 'Top store di Valeria Luc 12/11/2026 11:23 LECCE Op. 630352'
+            },
+            {
+                id: 'caffettino',
+                listTitle: 'CAFFETTINO',
+                listDate: '05 NOV 2026',
+                listAmount: '−4,50 €',
+                isPositive: false,
+                listIcon: 'coffee',
+                listIconBg: 'bg-emerald-100 text-teal-700',
+                icon: 'coffee',
+                iconBg: 'bg-gray-100 text-gray-700',
+                category: 'RISTORAZIONE',
+                categoryColor: 'text-gray-600',
+                amount: '−4',
+                amountDec: ',50 €',
+                title: 'CAFFETTINO',
+                date: '05 NOV 2026',
+                body: 'CAFFETTINO 12/11/2026 18:11 LECCE Op. 622259'
+            },
+            {
+                id: 'topstore2',
+                listTitle: 'Top store presso Stecca',
+                listDate: '31 OTT 2026',
+                listAmount: '−1,50 €',
+                isPositive: false,
+                listIcon: 'shopping-bag',
+                listIconBg: 'bg-emerald-100 text-teal-700',
+                icon: 'shopping-bag',
+                iconBg: 'bg-gray-100 text-gray-700',
+                category: 'ACQUISTI',
+                categoryColor: 'text-gray-600',
+                amount: '−1',
+                amountDec: ',50 €',
+                title: 'Top store presso Stecca',
+                date: '31 OTT 2026',
+                body: 'Top store di Valeria Luc 31/10/2026 08:25 LECCE Op. 630114'
+            },
+            {
+                id: 'snai',
+                listTitle: 'Snai.it',
+                listDate: '28 OTT 2026',
+                listAmount: '-10,00 €',
+                isPositive: false,
+                listIcon: 'ferris-wheel',
+                listIconBg: 'bg-sky-100 text-sky-600',
+                icon: 'ferris-wheel',
+                iconBg: 'bg-sky-100 text-sky-600',
+                category: 'TEMPO LIBERO VARIE',
+                categoryColor: 'text-sky-500',
+                amount: '-10',
+                amountDec: ',00 €',
+                title: 'Snai.it Snai.it',
+                date: '28 OTT 2026',
+                body: 'EFFETTUATO IL 28/10/2026 ALLE ORE 13:08 MEDIANTE LA CARTA 4234 XXXX XXXX XX75 PRESSO Snai.it Snai.it'
+            },
+            {
+                id: 'regalo',
+                listTitle: 'Bonifico istantaneo',
+                listDate: '26 OTT 2026',
+                listAmount: '50,00 €',
+                isPositive: true,
+                listIcon: 'gift',
+                listIconBg: 'bg-emerald-100 text-teal-700',
+                icon: 'gift',
+                iconBg: 'bg-emerald-100 text-teal-700',
+                category: 'REGALI RICEVUTI',
+                categoryColor: 'text-teal-600',
+                amount: '50',
+                amountDec: ',00 €',
+                title: 'Bonifico istantaneo disposto da: Barbara Perlangeli, Raffaele Quarta',
+                date: '26 OTT 2026',
+                isCustomLayout: true,
+                beneficiario: 'Antonio Quarta',
+                contoAccredito: '1000/01248960',
+                causale: 'Buon compleanno',
+                dataContabile: '26.10.2026'
+            }
+        ];
+
+        let isBalanceHidden = false;
+        let isDetailNumberHidden = true;
+        let currentBalanceWhole = '412';
+        let currentBalanceDecimals = '44';
+        let operationsList = JSON.parse(JSON.stringify(defaultOperationsList));
+
+        function saveStateToStorage() {
+            try {
+                const payload = {
+                    balanceWhole: currentBalanceWhole,
+                    balanceDecimals: currentBalanceDecimals,
+                    isBalanceHidden: isBalanceHidden,
+                    operations: operationsList
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('Impossibile salvare in localStorage:', err);
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.balanceWhole !== undefined) currentBalanceWhole = String(parsed.balanceWhole);
+                if (parsed.balanceDecimals !== undefined) currentBalanceDecimals = String(parsed.balanceDecimals);
+                if (typeof parsed.isBalanceHidden === 'boolean') isBalanceHidden = parsed.isBalanceHidden;
+                if (Array.isArray(parsed.operations) && parsed.operations.length > 0) {
+                    operationsList = parsed.operations;
+                }
+            } catch (err) {
+                console.warn('Impossibile leggere localStorage:', err);
+            }
+        }
+
+        function syncBalanceUI() {
+            const amount = document.getElementById('balanceAmount');
+            const decimals = document.getElementById('balanceDecimals');
+            const eyeIcon = document.getElementById('eyeIcon');
+            const eyeText = document.getElementById('eyeText');
+
+            if (isBalanceHidden) {
+                amount.textContent = '•••';
+                decimals.textContent = ' €';
+                eyeText.textContent = 'Mostra';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            } else {
+                amount.textContent = currentBalanceWhole;
+                decimals.textContent = `,${currentBalanceDecimals} €`;
+                eyeText.textContent = 'Nascondi';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            }
+            lucide.createIcons();
+        }
+
+        function resetSavedData() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {
+                console.warn(err);
+            }
+            currentBalanceWhole = '412';
+            currentBalanceDecimals = '44';
+            isBalanceHidden = false;
+            operationsList = JSON.parse(JSON.stringify(defaultOperationsList));
+
+            syncBalanceUI();
+            renderOperationsList();
+            showToast('Dati predefiniti ripristinati');
+            switchTab('conti');
+        }
+
+        function renderOperationsList() {
+            const container = document.getElementById('homeOperationsList');
+            if (!container) return;
+
+            container.innerHTML = operationsList.map(op => `
+                <div onclick="showOpDetails('${op.id}')" class="py-3 flex items-center justify-between cursor-pointer active:bg-gray-50 transition-colors rounded-xl px-1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full ${op.listIconBg} flex items-center justify-center">
+                            <i data-lucide="${op.listIcon}" class="w-5 h-5 stroke-[2]"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold text-isyGrayText tracking-wider uppercase block">${op.listDate}</span>
+                            <span class="font-bold text-sm text-black">${op.listTitle}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="font-extrabold ${op.isPositive ? 'text-teal-600' : 'text-black'} text-base">${op.listAmount}</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-isyGrayText"></i>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function openFinanziamenti() {
+            document.getElementById('saldoInteroInput').value = currentBalanceWhole;
+            document.getElementById('saldoDecimaliInput').value = currentBalanceDecimals;
+
+            document.querySelectorAll('.tab-content').forEach(view => view.classList.remove('active'));
+            document.getElementById('view-finanziamenti').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function closeFinanziamenti() {
+            switchTab('altro');
+        }
+
+        function updateBalanceFromForm() {
+            const rawWhole = document.getElementById('saldoInteroInput').value.trim();
+            const rawDecimals = document.getElementById('saldoDecimaliInput').value.trim();
+
+            const wholeParsed = rawWhole === '' ? '0' : String(parseInt(rawWhole, 10));
+            let decNum = rawDecimals === '' ? 0 : parseInt(rawDecimals, 10);
+            if (isNaN(decNum)) decNum = 0;
+            decNum = Math.min(99, Math.max(0, decNum));
+            const decFormatted = String(decNum).padStart(2, '0');
+
+            currentBalanceWhole = wholeParsed;
+            currentBalanceDecimals = decFormatted;
+            isBalanceHidden = false;
+
+            syncBalanceUI();
+            saveStateToStorage();
+
+            showToast(`Saldo salvato: ${currentBalanceWhole},${currentBalanceDecimals} €`);
+            switchTab('conti');
+        }
+
+        function addOperationFromForm() {
+            const title = document.getElementById('opTitleInput').value.trim() || 'Nuova operazione';
+            const date = (document.getElementById('opDateInput').value.trim() || 'OGGI').toUpperCase();
+            const rawAmount = document.getElementById('opAmountInput').value.trim() || '-10,00';
+            const category = (document.getElementById('opCategoryInput').value.trim() || 'TEMPO LIBERO VARIE').toUpperCase();
+            const icon = document.getElementById('opIconSelect').value || 'ferris-wheel';
+            const detailTitle = document.getElementById('opDetailTitleInput').value.trim() || title;
+            const body = document.getElementById('opBodyInput').value.trim() || `Operazione ${title} registrata in data ${date}.`;
+
+            const normalized = rawAmount.replace(/\s+/g, '').replace('€', '').replace(',', '.');
+            const numericVal = parseFloat(normalized);
+            const isPositive = !isNaN(numericVal) ? numericVal >= 0 : !normalized.startsWith('-');
+
+            let wholePart = '-10';
+            let decPart = ',00 €';
+            let formattedFull = '-10,00 €';
+
+            if (!isNaN(numericVal)) {
+                const absFixed = Math.abs(numericVal).toFixed(2);
+                const [absWhole, absDec] = absFixed.split('.');
+                const sign = numericVal < 0 ? '-' : '';
+                wholePart = `${sign}${absWhole}`;
+                decPart = `,${absDec} €`;
+                formattedFull = `${sign}${absWhole},${absDec} €`;
+            } else {
+                const cleanStr = rawAmount.replace('€', '').trim();
+                const parts = cleanStr.split(',');
+                wholePart = parts[0] || '0';
+                decPart = `,${(parts[1] || '00').padEnd(2, '0').slice(0, 2)} €`;
+                formattedFull = `${wholePart}${decPart}`;
+            }
+
+            const newOp = {
+                id: 'op_' + Date.now(),
+                listTitle: title,
+                listDate: date,
+                listAmount: formattedFull,
+                isPositive: isPositive,
+                listIcon: icon,
+                listIconBg: isPositive ? 'bg-emerald-100 text-teal-700' : 'bg-sky-100 text-sky-600',
+                icon: icon,
+                iconBg: isPositive ? 'bg-emerald-100 text-teal-700' : 'bg-sky-100 text-sky-600',
+                category: category,
+                categoryColor: isPositive ? 'text-teal-600' : 'text-sky-500',
+                amount: wholePart,
+                amountDec: decPart,
+                title: detailTitle,
+                date: date,
+                body: body
+            };
+
+            operationsList.unshift(newOp);
+            renderOperationsList();
+            saveStateToStorage();
+
+            document.getElementById('opTitleInput').value = '';
+            document.getElementById('opDateInput').value = '';
+            document.getElementById('opAmountInput').value = '';
+            document.getElementById('opCategoryInput').value = '';
+            document.getElementById('opDetailTitleInput').value = '';
+            document.getElementById('opBodyInput').value = '';
+
+            showToast('Operazione salvata in Conti');
+            switchTab('conti');
+        }
+
+        function showOpDetails(id) {
+            const data = operationsList.find(item => item.id === id);
+            if (!data) return;
+
+            document.getElementById('opDetailCategory').textContent = data.category;
+            document.getElementById('opDetailCategory').className = `text-xs font-black tracking-wider uppercase mb-1 ${data.categoryColor}`;
+            
+            document.getElementById('opDetailAmount').textContent = data.amount;
+            document.getElementById('opDetailAmountDec').textContent = data.amountDec;
+            
+            document.getElementById('opDetailTitle').textContent = data.title;
+            document.getElementById('opDetailDate').textContent = data.date;
+
+            const bodyEl = document.getElementById('opDetailBody');
+            const fieldsEl = document.getElementById('opDetailFields');
+
+            if (data.isCustomLayout) {
+                bodyEl.classList.add('hidden');
+                fieldsEl.classList.remove('hidden');
+
+                document.getElementById('opDetailBeneficiario').textContent = data.beneficiario;
+                document.getElementById('opDetailContoAccredito').textContent = data.contoAccredito;
+                document.getElementById('opDetailCausale').textContent = data.causale;
+                document.getElementById('opDetailDataContabile').textContent = data.dataContabile;
+            } else {
+                bodyEl.classList.remove('hidden');
+                fieldsEl.classList.add('hidden');
+                bodyEl.textContent = data.body;
+            }
+
+            const iconBg = document.getElementById('opDetailIconBg');
+            iconBg.className = `w-20 h-20 rounded-full flex items-center justify-center mb-3 ${data.iconBg}`;
+            
+            const icon = document.getElementById('opDetailIcon');
+            icon.setAttribute('data-lucide', data.icon);
+            lucide.createIcons();
+
+            document.querySelectorAll('.tab-content').forEach(view => view.classList.remove('active'));
+            document.getElementById('view-dettaglio-operazione').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeOpDetails() {
+            switchTab('conti');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            syncBalanceUI();
+            renderOperationsList();
+            lucide.createIcons();
+        });
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(view => {
+                view.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-isyBlue');
+                btn.classList.add('text-isyGrayText');
+            });
+
+            const selectedView = document.getElementById(`view-${tabId}`);
+            if (selectedView) {
+                selectedView.classList.add('active');
+            }
+
+            const selectedBtn = document.getElementById(`btn-${tabId}`);
+            if (selectedBtn) {
+                selectedBtn.classList.remove('text-isyGrayText');
+                selectedBtn.classList.add('text-isyBlue');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openCardDetails() {
+            document.querySelectorAll('.tab-content').forEach(view => view.classList.remove('active'));
+            document.getElementById('view-dettaglio-carta').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeCardDetails() {
+            switchTab('carte');
+        }
+
+        function toggleDetailCardNumber() {
+            isDetailNumberHidden = !isDetailNumberHidden;
+            const num = document.getElementById('detailCardNumber');
+            const cvv = document.getElementById('detailCvv');
+            const eyeText = document.getElementById('detailEyeText');
+            const eyeIcon = document.getElementById('detailEyeIcon');
+
+            if (isDetailNumberHidden) {
+                num.textContent = '4234 **** **** 3075';
+                cvv.textContent = '***';
+                eyeText.textContent = 'Mostra';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            } else {
+                num.textContent = '4234 8550 0050 3075';
+                cvv.textContent = '228';
+                eyeText.textContent = 'Nascondi';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleBalanceVisibility() {
+            isBalanceHidden = !isBalanceHidden;
+            syncBalanceUI();
+            saveStateToStorage();
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 bg-black text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function copyIBAN(iban) {
+            const temp = document.createElement('textarea');
+            temp.value = iban;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            showToast('Copiato negli appunti: ' + iban);
+        }
+    </script>
+</body>
+</html>
